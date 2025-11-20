@@ -3,21 +3,16 @@
 
 import streamlit as st
 import pandas as pd
-import matplotlib.pyplot as plt
 
-# Title
 st.title("Patient Admission Trends Dashboard")
 
-# 1. File Upload
-# Allows the user to upload the hospital data
+# 1. File upload
 uploaded_file = st.file_uploader("Upload your hospital dataset (CSV)", type=["csv"])
 
 if uploaded_file is not None:
-
-    # Read file into a DataFrame
     df = pd.read_csv(uploaded_file)
 
-    # 2. Show head and tail
+    # 2. Head and tail of data
     st.subheader("Data Preview")
     st.write("First 5 rows of the data:")
     st.dataframe(df.head())
@@ -25,38 +20,32 @@ if uploaded_file is not None:
     st.write("Last 5 rows of the data:")
     st.dataframe(df.tail())
 
-    # 3. Summary statistics on numerical columns
+    # 3. Summary statistics
     st.subheader("Summary Statistics")
     st.write(df.describe())
 
     # 4. Admissions per month
     st.subheader("Admissions Per Month")
 
-    # Convert to datetime (assumes column is 'admission_date')
-    # If your file has a different column name, tell me and I'll fix it.
+    # Convert date column
     df["admission_date"] = pd.to_datetime(df["admission_date"])
 
-    # Extract Month-Year
+    # Extract year-month
     df["Month"] = df["admission_date"].dt.to_period("M")
 
-    # Count admissions per month
+    # Count admissions
     monthly_counts = df["Month"].value_counts().sort_index()
 
     st.write("Number of admissions each month:")
     st.write(monthly_counts)
 
-    # 5. Bar chart of monthly admissions
+    # 5. Streamlit bar chart (no matplotlib)
     st.subheader("Monthly Admissions Chart")
 
-    fig, ax = plt.subplots()
-    monthly_counts.plot(kind="bar", ax=ax)
+    monthly_df = monthly_counts.to_frame(name="Admissions")
+    monthly_df.index = monthly_df.index.astype(str)
 
-    ax.set_title("Admissions Per Month")
-    ax.set_xlabel("Month")
-    ax.set_ylabel("Admissions")
-
-    # Display chart
-    st.pyplot(fig)
+    st.bar_chart(monthly_df)
 
 else:
     st.write("Please upload a CSV file to start.")
